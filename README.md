@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Particle Sphere Animation
 
-## Getting Started
+A premium, interactive 3D particle sphere demo built with **Next.js 15**, **React Three Fiber**, and **Tailwind CSS**.
 
-First, run the development server:
+![Particle Sphere Demo](./public/og-image.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## ✨ Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Interactive 3D Visualization**: A rotating sphere composed of thousands of particles with dynamic color gradients.
+- **Orbiting Rings**: Animated particle rings orbiting the central sphere.
+- **Real-time Controls**: Adjust rotation speed and particle colors via a glassmorphic control panel.
+- **Dark/Light Mode**: Fully supported dark mode with system preference detection.
+- **Responsive Design**: Optimized for all screen sizes with a mobile-friendly UI.
+- **SEO Optimized**: Includes proper metadata, Open Graph tags, and semantic HTML.
+- **High Performance**: Uses `Float32Array` for efficient particle rendering and standard Three.js optimizations.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **3D Engine**: [Three.js](https://threejs.org/) & [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Font**: [Inter](https://fonts.google.com/specimen/Inter) (Google Fonts)
+- **Icons**: Heroicons (SVG)
 
-## Learn More
+## 🚀 Getting Started
 
-To learn more about Next.js, take a look at the following resources:
+1.  **Install Dependencies**:
+    ```bash
+    npm install
+    ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2.  **Run Development Server**:
+    ```bash
+    npm run dev
+    ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3.  **Open in Browser**:
+    Navigate to [http://localhost:3000](http://localhost:3000).
 
-## Deploy on Vercel
+## 📁 Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `components/ParticleSphere.tsx`: Main 3D scene, logic, and UI controls.
+- `components/ThemeToggle.tsx`: Dark mode toggle component.
+- `app/layout.tsx`: Root layout with SEO metadata and font configuration.
+- `app/globals.css`: Global styles and Tailwind imports.
+- `tailwind.config.js`: Tailwind configuration (custom colors, dark mode).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎨 Customization
+
+You can tweak the following constants in `components/ParticleSphere.tsx` to change the initial look:
+
+- `NUM_POINTS`: Number of particles in the sphere.
+- `MIN_RADIUS` / `MAX_RADIUS`: Size of the sphere.
+- `DEPTH`: Depth of the particle field.
+
+## 📄 License
+
+MIT

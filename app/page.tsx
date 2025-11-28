@@ -1,65 +1,146 @@
-import Image from "next/image";
+"use client";
+import ParticleSphere from "@/components/ParticleSphere";
+import HUDOverlay from "@/components/HUDOverlay";
+import AssistantPanel from "@/components/AssistantPanel";
+import WakeWordListener from "@/components/WakeWordListener";
+import SettingsDrawer from "@/components/SettingsDrawer";
+import { useState, useEffect, useMemo } from "react";
+import { MessageSquare, Mic, Loader2, Volume2 } from "lucide-react";
 
 export default function Home() {
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [status, setStatus] = useState("Standby");
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
+  const [audioLevel, setAudioLevel] = useState(0);
+  const [wakeTriggered, setWakeTriggered] = useState(false);
+  const [wakeFlashTs, setWakeFlashTs] = useState<number>(0);
+  const [wakeWord, setWakeWord] = useState<string>("stem");
+
+  // Handle wake activation
+  const handleWake = () => {
+    setWakeFlashTs(Date.now());
+    if (!isPanelOpen) setIsPanelOpen(true);
+    setStatus("Wake: STEM detected");
+    setWakeTriggered(true);
+    // After a short delay, clear status back to previous
+    setTimeout(() => {
+      setStatus("Listening");
+    }, 1200);
+  };
+
+  // Reset forceListen after activation
+  useEffect(() => {
+    if (wakeTriggered) {
+      const timer = setTimeout(() => setWakeTriggered(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [wakeTriggered]);
+
+  // Keyboard shortcut: Cmd/Ctrl + K to toggle assistant
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setIsPanelOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="flex min-h-screen flex-col items-center justify-between">
+      <ParticleSphere 
+        isListening={isListening} 
+        isSpeaking={isSpeaking}
+        isThinking={isThinking}
+        audioLevel={audioLevel}
+      />
+      <HUDOverlay status={status} isListening={isListening} wakeActive wakeFlashTs={wakeFlashTs} wakeWord={wakeWord} />
+      <SettingsDrawer wakeWord={wakeWord} onWakeWordChange={setWakeWord} />
+      <AssistantPanel
+        isOpen={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
+        onStatusChange={setStatus}
+        onListeningChange={setIsListening}
+        onSpeakingChange={setIsSpeaking}
+        onThinkingChange={setIsThinking}
+        onAudioLevelChange={setAudioLevel}
+        forceListen={wakeTriggered}
+        onVoiceSent={() => setWakeTriggered(false)}
+      />
+      <WakeWordListener wakeWord={wakeWord} onWake={handleWake} onRequestMic={() => setWakeTriggered(true)} active />
+      
+      {/* Floating Assistant Button */}
+      {!isPanelOpen && (
+        <AssistantTriggerButton
+          onOpen={() => setIsPanelOpen(true)}
+          isListening={isListening}
+          isThinking={isThinking}
+          isSpeaking={isSpeaking}
+          wakeFlashTs={wakeFlashTs}
+          audioLevel={audioLevel}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+    </main>
+  );
+}
+
+interface AssistantTriggerButtonProps {
+  onOpen: () => void;
+  isListening: boolean;
+  isThinking: boolean;
+  isSpeaking: boolean;
+  wakeFlashTs: number;
+  audioLevel: number;
+}
+
+function AssistantTriggerButton({ onOpen, isListening, isThinking, isSpeaking, wakeFlashTs, audioLevel }: AssistantTriggerButtonProps) {
+  // Choose icon component
+  const Icon = useMemo(() => {
+    if (isSpeaking) return Volume2;
+    if (isThinking) return Loader2;
+    if (isListening) return Mic;
+    return MessageSquare;
+  }, [isListening, isThinking, isSpeaking]);
+
+  const speakingPulse = isSpeaking ? 'animate-[pulse_1.2s_ease-in-out_infinite]' : '';
+  const thinkingSpin = isThinking ? 'animate-spin' : '';
+  const listeningGlow = isListening ? 'shadow-[0_0_0_4px_rgba(0,255,255,0.15)]' : '';
+  const wakeBounce = Date.now() - wakeFlashTs < 900 ? 'animate-[bounce_0.6s_ease]' : '';
+
+  // Map audio level to subtle scale (only while listening)
+  const scale = isListening ? 1 + Math.min(audioLevel, 0.4) * 0.1 : 1;
+
+  return (
+    <button
+      onClick={onOpen}
+      aria-label="Open assistant"
+      className={`
+        fixed bottom-8 right-8 z-20
+        w-14 h-14 rounded-2xl
+        bg-black/75 backdrop-blur-md
+        border border-white/15
+        flex items-center justify-center
+        shadow-lg hover:shadow-xl
+        transition-all duration-300
+        active:scale-95
+        focus:outline-none focus:ring-2 focus:ring-white/40
+        ${listeningGlow} ${wakeBounce}
+      `}
+      style={{ transform: `scale(${scale})` }}
+    >
+      <div className="relative flex items-center justify-center">
+        {isListening && (
+          <span className="absolute inset-0 rounded-2xl bg-cyan-500/10 animate-ping" />
+        )}
+        {isSpeaking && (
+          <span className="absolute inset-0 rounded-2xl border border-cyan-400/40 animate-pulse" />
+        )}
+        <Icon className={`w-6 h-6 text-white/80 ${speakingPulse} ${thinkingSpin}`} />
+      </div>
+    </button>
   );
 }
